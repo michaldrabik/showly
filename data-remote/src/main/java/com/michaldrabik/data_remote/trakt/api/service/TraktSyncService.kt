@@ -76,14 +76,26 @@ interface TraktSyncService {
   )
 
   @GET("sync/ratings/shows")
-  suspend fun fetchShowsRatings(): List<RatingResultShow>
+  suspend fun fetchShowsRatings(
+    @Query("page") page: Int,
+    @Query("limit") limit: Int,
+  ): List<RatingResultShow>
 
   @GET("sync/ratings/movies")
-  suspend fun fetchMoviesRatings(): List<RatingResultMovie>
+  suspend fun fetchMoviesRatings(
+    @Query("page") page: Int,
+    @Query("limit") limit: Int,
+  ): List<RatingResultMovie>
 
   @GET("sync/ratings/episodes")
-  suspend fun fetchEpisodesRatings(): List<RatingResultEpisode>
+  suspend fun fetchEpisodesRatings(
+    @Query("page") page: Int,
+    @Query("limit") limit: Int,
+  ): List<RatingResultEpisode>
 
   @GET("sync/ratings/seasons")
-  suspend fun fetchSeasonsRatings(): List<RatingResultSeason>
+  suspend fun fetchSeasonsRatings(
+    @Query("page") page: Int,
+    @Query("limit") limit: Int,
+  ): List<RatingResultSeason>
 }

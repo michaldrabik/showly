@@ -312,13 +312,30 @@ internal class AuthorizedTraktApi(
     syncService.postRating(body)
   }
 
-  override suspend fun fetchShowsRatings() = syncService.fetchShowsRatings()
+  override suspend fun fetchShowsRatings() =
+    fetchAllPages { page -> syncService.fetchShowsRatings(page, TRAKT_SYNC_PAGE_LIMIT) }
 
-  override suspend fun fetchMoviesRatings() = syncService.fetchMoviesRatings()
+  override suspend fun fetchMoviesRatings() =
+    fetchAllPages { page -> syncService.fetchMoviesRatings(page, TRAKT_SYNC_PAGE_LIMIT) }
 
-  override suspend fun fetchEpisodesRatings() = syncService.fetchEpisodesRatings()
+  override suspend fun fetchEpisodesRatings() =
+    fetchAllPages { page -> syncService.fetchEpisodesRatings(page, TRAKT_SYNC_PAGE_LIMIT) }
 
-  override suspend fun fetchSeasonsRatings() = syncService.fetchSeasonsRatings()
+  override suspend fun fetchSeasonsRatings() =
+    fetchAllPages { page -> syncService.fetchSeasonsRatings(page, TRAKT_SYNC_PAGE_LIMIT) }
+}
+
+private suspend fun <T> fetchAllPages(fetchPage: suspend (page: Int) -> List<T>): List<T> {
+  var page = 1
+  val results = mutableListOf<T>()
+
+  do {
+    val response = fetchPage(page)
+    results.addAll(response)
+    page += 1
+  } while (response.isNotEmpty())
+
+  return results
 }
 
 private fun Headers.getPaginationPageCount(): Int = this["x-pagination-page-count"]?.toInt() ?: 0
